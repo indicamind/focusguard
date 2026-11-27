@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusGuard Settings & Dashboard</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 128 128" width="28" height="28">
+          <defs>
+            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#3B82F6" />
+              <stop offset="100%" stop-color="#6366F1" />
+            </linearGradient>
+          </defs>
+          <path d="M 64,12 C 96,12 110,22 110,48 C 110,88 78,114 64,122 C 50,114 18,88 18,48 C 18,22 32,12 64,12 Z" fill="url(#shieldGrad)" />
+          <circle cx="64" cy="58" r="28" fill="none" stroke="#FFFFFF" stroke-width="5" />
+          <circle cx="64" cy="58" r="4" fill="#FFFFFF" />
+          <line x1="64" y1="58" x2="80" y2="42" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+          <line x1="64" y1="58" x2="52" y2="46" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+        <span class="brand-title">FocusGuard</span>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="tab-rules">
+          <span class="nav-icon">🛡</span>
+          <span>Website Rules</span>
+        </button>
+        <button class="nav-item" data-tab="tab-analytics">
+          <span class="nav-icon">📊</span>
+          <span>Usage & Stats</span>
+        </button>
+        <button class="nav-item" data-tab="tab-security">
+          <span class="nav-icon">🔒</span>
+          <span>Strict Mode & Safety</span>
+        </button>
+        <button class="nav-item" data-tab="tab-backup">
+          <span class="nav-icon">💾</span>
+          <span>Backup & Export</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="version-tag" data-fg-version-full></div>
+        <div class="author-tag">Firefox Web Extension</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="tab-title">Website Access & Limits</h1>
+          <p class="page-subtitle" id="tab-subtitle">Configure hourly and daily limits or complete blocks with flexible or strict modes.</p>
+        </div>
+        <div class="topbar-actions flex-gap">
+          <button class="btn btn-block-instant" id="btn-top-block-now">⚡ Block Website Now</button>
+          <button class="btn btn-primary" id="btn-add-rule">+ Add Website Rule</button>
+        </div>
+      </header>
+
+      <!-- Tab 1: Rules & Limits -->
+      <section id="tab-rules" class="tab-pane active">
+        <!-- Quick stats cards -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Monitored Websites</div>
+            <div class="stat-value" id="stat-total-rules">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Strict Mode Rules</div>
+            <div class="stat-value text-rose" id="stat-strict-rules">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Time Spent Today</div>
+            <div class="stat-value text-blue" id="stat-today-time">0m</div>
+          </div>
+        </div>
+
+        <!-- Rules Table / Card View -->
+        <div class="rules-container">
+          <div class="table-card">
+            <table class="rules-table">
+              <thead>
+                <tr>
+                  <th>Website Domain</th>
+                  <th>Hourly Limit</th>
+                  <th>Daily Limit</th>
+                  <th>Block Type</th>
+                  <th>Pause Setting</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rules-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+            <div id="no-rules-message" class="empty-state hidden">
+              <div class="empty-icon">🛡</div>
+              <h3>No Website Rules Configured</h3>
+              <p>Add websites like youtube.com, reddit.com, or social media to begin controlling access.</p>
+              <button class="btn btn-primary mt-3" id="btn-empty-add">+ Add First Rule</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Analytics & Usage -->
+      <section id="tab-analytics" class="tab-pane">
+        <div class="content-card">
+          <h2 class="card-heading">Today's Browsing Distribution</h2>
+          <p class="text-sm text-muted mb-4">Active engaged time spent on monitored websites today.</p>
+          <div id="analytics-bars" class="analytics-bars">
+            <!-- Dynamic usage bars -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Strict Mode & Security -->
+      <section id="tab-security" class="tab-pane">
+        <div class="content-card">
+          <h2 class="card-heading">Strict Mode Lockdown</h2>
+          <p class="text-sm text-muted mb-4">Prevent self-sabotage by locking rules while a block or limit is currently active.</p>
+
+          <div class="setting-item">
+            <div class="setting-text">
+              <div class="setting-title">Lock Active Rules</div>
+              <div class="setting-desc">When enabled, websites with strict mode cannot be deleted or unblocked until their timer expires.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-strict-lock" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-text">
+              <div class="setting-title">Warning Notifications</div>
+              <div class="setting-desc">Show on-screen countdown toasts when 2 minutes remain before your limit is reached.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-warnings" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-text">
+              <div class="setting-title text-rose">🔒 Zero-Bypass Enforcement</div>
+              <div class="setting-desc">Strict Mode is absolute. No bypass prompts, pledge typing, or unblocking is permitted under any circumstances until the countdown ends.</div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button class="btn btn-primary" id="btn-save-settings">Save Preferences</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Backup & Restore -->
+      <section id="tab-backup" class="tab-pane">
+        <div class="content-card">
+          <h2 class="card-heading">Backup & Export Rules</h2>
+          <p class="text-sm text-muted mb-4">Export your rules to JSON or restore from an existing backup.</p>
+          <div class="flex-gap">
+            <button class="btn btn-secondary" id="btn-export-json">Export Rules to JSON</button>
+            <label class="btn btn-secondary file-label">
+              Import Rules from JSON
+              <input type="file" id="file-import-json" accept=".json" style="display: none;">
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Rule Modal -->
+  <div id="rule-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Configure Website Rule</h2>
+        <button class="modal-close" id="btn-modal-close">&times;</button>
+      </div>
+
+      <form id="rule-form">
+        <input type="hidden" id="form-rule-id">
+
+        <!-- Domain -->
+        <div class="form-group">
+          <label class="form-label">Website Domain</label>
+          <input type="text" class="input-text" id="form-domain" placeholder="e.g. reddit.com, youtube.com, music.youtube.com" required>
+          <span class="form-hint">Subdomains are distinct (e.g. youtube.com vs music.youtube.com). Use *.domain.com to cover all subdomains.</span>
+        </div>
+
+        <!-- Limits Section -->
+        <div class="form-section-title">1. Time Limits (Per Hour & Per Day)</div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Hourly Limit (Minutes)</label>
+            <input type="number" class="input-text" id="form-hourly-limit" min="0" max="60" placeholder="0 = No limit" value="0">
+            <span class="form-hint">Max minutes in an hour. Resets each hour.</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Daily Limit (Minutes)</label>
+            <input type="number" class="input-text" id="form-daily-limit" min="0" max="1440" placeholder="0 = No limit" value="0">
+            <span class="form-hint">Max minutes per day. Resets at midnight.</span>
+          </div>
+        </div>
+
+        <!-- Complete Block Section -->
+        <div class="form-section-title">2. Complete Block Mode</div>
+        <div class="form-group">
+          <label class="form-label">Block Behavior</label>
+          <select class="input-select" id="form-block-mode">
+            <option value="limit_only">Limits Only (Only block when hourly/daily limit is exceeded)</option>
+            <option value="timed">Complete Timed Block (Block completely for a specified period)</option>
+            <option value="schedule">Scheduled Time Window (Block during specific hours)</option>
+            <option value="permanent">Permanent Complete Block (Always blocked)</option>
+          </select>
+        </div>
+
+        <!-- Conditional: Timed Block Duration -->
+        <div class="form-group hidden" id="group-timed-block">
+          <label class="form-label">Block Completely For</label>
+          <div class="flex-gap">
+            <select class="input-select" id="form-timed-duration">
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+              <option value="120">2 hours</option>
+              <option value="240">4 hours</option>
+              <option value="480">8 hours</option>
+              <option value="until_tomorrow">Until Tomorrow Morning (8:00 AM)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Conditional: Scheduled Block Window -->
+        <div class="form-group hidden" id="group-schedule-block">
+          <label class="form-label">Block During Hours (24-Hour Time)</label>
+          <div class="flex-gap">
+            <input type="time" class="input-text" id="form-schedule-start" value="09:00">
+            <span style="align-self: center;">to</span>
+            <input type="time" class="input-text" id="form-schedule-end" value="17:00">
+          </div>
+          <span class="form-hint">Applies Monday through Friday during work hours.</span>
+        </div>
+
+        <!-- Pause Permission: with or without being able to pause -->
+        <div class="form-section-title">3. Pause Permission ("With or Without Pause")</div>
+        <div class="pause-selection-box">
+          <label class="radio-card">
+            <input type="radio" name="form-allow-pause" value="true" checked>
+            <div class="radio-card-content">
+              <div class="radio-title">Flexible Mode (Allow Pausing)</div>
+              <div class="radio-desc">Allows taking a 5, 10, or 15-minute breather when blocked. Configurable max breaks per day.</div>
+            </div>
+          </label>
+
+          <label class="radio-card">
+            <input type="radio" name="form-allow-pause" value="false">
+            <div class="radio-card-content">
+              <div class="radio-title text-rose">🔒 Strict Mode (Cannot Pause)</div>
+              <div class="radio-desc">Completely unpausable. No pause buttons or bypasses are permitted until the timer expires.</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-group mt-3" id="group-max-pauses">
+          <label class="form-label">Max Breaks / Pauses Allowed Per Day</label>
+          <input type="number" class="input-text" id="form-max-pauses" min="0" max="10" value="3">
+          <span class="form-hint">0 = unlimited breaks. Set to e.g. 2 or 3 to avoid endless pausing.</span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-modal-save">Save Rule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Instant Block Modal -->
+  <div id="instant-block-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 490px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 22px;">⚡</span>
+          <h2 class="modal-title" id="instant-modal-title">Block Immediately</h2>
+        </div>
+        <button class="modal-close" id="btn-instant-modal-close">&times;</button>
+      </div>
+
+      <form id="instant-block-form">
+        <div class="form-group">
+          <label class="form-label">Website to Block</label>
+          <div id="instant-domain-select-wrapper">
+            <select class="input-select" id="instant-domain-select"></select>
+          </div>
+          <input type="text" class="input-text hidden" id="instant-domain-input" placeholder="e.g. reddit.com">
+          <span class="form-hint" id="instant-domain-hint">Target website to lock immediately.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Block Duration</label>
+          <div class="instant-duration-grid">
+            <button type="button" class="duration-btn" data-dur="15">15 min</button>
+            <button type="button" class="duration-btn active" data-dur="30">30 min</button>
+            <button type="button" class="duration-btn" data-dur="60">1 hour</button>
+            <button type="button" class="duration-btn" data-dur="120">2 hours</button>
+            <button type="button" class="duration-btn" data-dur="240">4 hours</button>
+            <button type="button" class="duration-btn" data-dur="until_midnight">Rest of Day</button>
+            <button type="button" class="duration-btn" data-dur="permanent">Permanent</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Pause Permission ("With or Without Pause")</label>
+          <div class="pause-selection-box">
+            <label class="radio-card" style="padding: 10px;">
+              <input type="radio" name="instant-allow-pause" value="true">
+              <div class="radio-card-content">
+                <div class="radio-title" style="font-size: 13px;">Flexible Mode (Allow Pause)</div>
+                <div class="radio-desc" style="font-size: 11px;">You can take a quick 5-min breather if needed.</div>
+              </div>
+            </label>
+            <label class="radio-card" style="padding: 10px;">
+              <input type="radio" name="instant-allow-pause" value="false" checked>
+              <div class="radio-card-content">
+                <div class="radio-title text-rose" style="font-size: 13px;">🔒 Strict Mode (Cannot Pause)</div>
+                <div class="radio-desc" style="font-size: 11px;">Completely unpausable. No breaks allowed until the timer expires.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="margin-top: 18px;">
+          <button type="button" class="btn btn-secondary" id="btn-instant-cancel">Cancel</button>
+          <button type="submit" class="btn btn-danger-action" id="btn-instant-confirm">
+            🔒 Block Immediately
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="version.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

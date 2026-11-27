@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusGuard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-wrapper">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 128 128" width="22" height="22">
+          <defs>
+            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#3B82F6" />
+              <stop offset="100%" stop-color="#6366F1" />
+            </linearGradient>
+          </defs>
+          <path d="M 64,12 C 96,12 110,22 110,48 C 110,88 78,114 64,122 C 50,114 18,88 18,48 C 18,22 32,12 64,12 Z" fill="url(#shieldGrad)" />
+          <circle cx="64" cy="58" r="28" fill="none" stroke="#FFFFFF" stroke-width="5" />
+          <circle cx="64" cy="58" r="4" fill="#FFFFFF" />
+          <line x1="64" y1="58" x2="80" y2="42" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+          <line x1="64" y1="58" x2="52" y2="46" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">FocusGuard</span>
+      </div>
+      <button class="icon-btn" id="btn-open-settings" title="Settings & Dashboard">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Current Site Card -->
+    <section class="card current-card">
+      <div class="current-site-header">
+        <div class="site-info">
+          <div class="site-domain" id="cur-domain">Detecting site...</div>
+          <div class="site-status" id="cur-status-pill">Checking...</div>
+        </div>
+      </div>
+
+      <!-- If Site is Monitored -->
+      <div id="monitored-panel" class="hidden">
+        <!-- Hourly limit meter -->
+        <div class="limit-meter-row" id="meter-hourly-row">
+          <div class="meter-info">
+            <span class="meter-title">Hourly Limit</span>
+            <span class="meter-val" id="meter-hourly-text">0m / 0m</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="meter-hourly-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Daily limit meter -->
+        <div class="limit-meter-row" id="meter-daily-row">
+          <div class="meter-info">
+            <span class="meter-title">Daily Limit</span>
+            <span class="meter-val" id="meter-daily-text">0m / 0m</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="meter-daily-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Pause / Strict Controls -->
+        <div class="action-box" id="pause-control-box">
+          <!-- Active Pause Status -->
+          <div id="pause-active-row" class="hidden">
+            <div class="pause-countdown-pill">
+              <span id="pause-countdown-text">⏸ Paused: 0:00</span>
+              <button class="btn btn-sm btn-primary" id="btn-resume-block">Resume</button>
+            </div>
+          </div>
+
+          <!-- Allow Pause Buttons -->
+          <div id="pause-button-row" class="hidden">
+            <div class="flex-between">
+              <span class="text-xs text-muted">Need a quick break?</span>
+              <div class="btn-group">
+                <button class="btn btn-xs btn-outline" data-pause="5">+5m Break</button>
+                <button class="btn btn-xs btn-outline" data-pause="15">+15m</button>
+              </div>
+            </div>
+            <div class="mt-2 flex-between" style="border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 8px;">
+              <span class="text-xs text-muted">Zero temptation:</span>
+              <button class="btn btn-xs btn-outline-danger" id="btn-popup-turn-hard" title="Disable breaks and convert to Strict Mode">
+                🔒 Lock as Hard Block
+              </button>
+            </div>
+          </div>
+
+          <!-- Strict Mode Lock indicator -->
+          <div id="strict-mode-indicator" class="hidden">
+            <div class="strict-pill">
+              <span>🔒 Strict Mode Active</span>
+              <span class="strict-sub">Pausing is disabled</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- If Site is NOT Monitored -->
+      <div id="unmonitored-panel" class="hidden">
+        <p class="text-sm text-muted mb-2">This site is not currently restricted.</p>
+        <button class="btn btn-sm btn-primary w-full" id="btn-quick-add">
+          + Add Restriction for this Site
+        </button>
+      </div>
+
+      <!-- If Site is System / Dashboard -->
+      <div id="system-panel" class="hidden">
+        <p class="text-sm text-muted mb-1" id="system-panel-desc">
+          You are currently viewing the FocusGuard settings dashboard. Dashboard and system pages are always exempt from restrictions.
+        </p>
+      </div>
+    </section>
+
+    <!-- Quick Focus Block Section -->
+    <section class="card quick-block-card" id="quick-block-card">
+      <div class="section-title">
+        <span>⚡ Quick Focus Block</span>
+      </div>
+      <p class="text-xs text-muted mb-2">Completely block this site for a set duration:</p>
+      <div class="duration-chips">
+        <button class="chip" data-min="15">15 min</button>
+        <button class="chip active" data-min="30">30 min</button>
+        <button class="chip" data-min="60">1 hour</button>
+        <button class="chip" data-min="120">2 hours</button>
+        <button class="chip" data-min="240">4 hours</button>
+        <button class="chip" data-min="480">8 hours</button>
+        <button class="chip" data-min="until_midnight">Rest of Day</button>
+        <button class="chip" data-min="custom">Custom...</button>
+      </div>
+
+      <!-- Custom duration input (expands when Custom... is clicked) -->
+      <div id="custom-duration-row" class="custom-duration-row hidden">
+        <div class="custom-input-group">
+          <input type="number" id="input-custom-val" min="1" max="365" value="3" class="custom-input" placeholder="Number">
+          <select id="select-custom-unit" class="custom-unit-select">
+            <option value="hours" selected>hours</option>
+            <option value="days">days</option>
+            <option value="minutes">minutes</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pause Permission Toggle for this block -->
+      <div class="toggle-row">
+        <div class="toggle-text">
+          <span class="toggle-label">Allow pausing during block</span>
+          <span class="toggle-hint">Uncheck for Strict Mode (Unpausable)</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="check-allow-pause">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="btn btn-block-focus" id="btn-start-focus">
+        🔒 Start Focus Block
+      </button>
+    </section>
+
+    <!-- Quick List of Other Rules -->
+    <section class="rules-summary">
+      <div class="section-title flex-between">
+        <span>Active Rules</span>
+        <span class="badge" id="rule-count-badge">0</span>
+      </div>
+      <div class="rules-mini-list" id="rules-mini-list">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <button class="btn btn-link" id="btn-dashboard">Open Full Dashboard →</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

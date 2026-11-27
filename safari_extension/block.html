@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protected by FocusGuard</title>
+  <link rel="stylesheet" href="block.css">
+</head>
+<body>
+  <div class="background-glow glow-1"></div>
+  <div class="background-glow glow-2"></div>
+
+  <main class="card">
+    <!-- Brand / Header -->
+    <header class="header">
+      <div class="logo-badge">
+        <svg class="shield-icon" viewBox="0 0 128 128" width="48" height="48">
+          <defs>
+            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#3B82F6" />
+              <stop offset="100%" stop-color="#6366F1" />
+            </linearGradient>
+          </defs>
+          <path d="M 64,12 C 96,12 110,22 110,48 C 110,88 78,114 64,122 C 50,114 18,88 18,48 C 18,22 32,12 64,12 Z" fill="url(#shieldGrad)" />
+          <circle cx="64" cy="58" r="28" fill="none" stroke="#FFFFFF" stroke-width="5" />
+          <circle cx="64" cy="58" r="4" fill="#FFFFFF" />
+          <line x1="64" y1="58" x2="80" y2="42" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+          <line x1="64" y1="58" x2="52" y2="46" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+      </div>
+      <span class="brand-title">FocusGuard</span>
+    </header>
+
+    <!-- Main Message -->
+    <h1 class="headline">Take a breath.</h1>
+    <p class="subheadline"><span class="highlight-domain" id="subheadline-domain">This website</span> is currently restricted to protect your focus.</p>
+
+    <!-- Domain and Reason Pill -->
+    <div class="info-pill">
+      <span class="domain-tag" id="blocked-domain">example.com</span>
+      <span class="reason-tag" id="blocked-reason">Time limit reached</span>
+    </div>
+
+    <!-- Countdown Timer Section -->
+    <div class="timer-container">
+      <div class="timer-label">ACCESS RESTORES IN</div>
+      <div class="countdown-display" id="countdown">--:--:--</div>
+      <div class="timer-subtitle" id="reset-detail">Calculating remaining time...</div>
+    </div>
+
+    <!-- Extend Block Section -->
+    <div class="extend-card" id="extend-container">
+      <div class="extend-header">
+        <span class="extend-icon">⏳</span>
+        <span class="extend-title">Extend Block</span>
+        <span class="extend-subtitle">Stay focused longer:</span>
+      </div>
+      <div class="extend-chips">
+        <button class="btn-extend" data-extend="15">+15m</button>
+        <button class="btn-extend" data-extend="30">+30m</button>
+        <button class="btn-extend" data-extend="60">+1h</button>
+        <button class="btn-extend" data-extend="120">+2h</button>
+        <button class="btn-extend" data-extend="240">+4h</button>
+        <button class="btn-extend" data-extend="480">+8h</button>
+        <button class="btn-extend" data-extend="until_midnight">Rest of Day</button>
+        <button class="btn-extend" id="btn-extend-custom" data-extend="custom">Custom...</button>
+      </div>
+
+      <!-- Custom extend input row (expands when Custom... is clicked) -->
+      <div id="custom-extend-row" class="custom-extend-row hidden">
+        <div class="custom-extend-group">
+          <input type="number" id="input-extend-val" min="1" max="365" value="3" class="custom-extend-input" placeholder="Number">
+          <select id="select-extend-unit" class="custom-extend-select">
+            <option value="hours" selected>hours</option>
+            <option value="days">days</option>
+            <option value="minutes">minutes</option>
+          </select>
+          <button class="btn-extend-apply" id="btn-extend-apply">Extend</button>
+        </div>
+      </div>
+      <div id="extend-feedback" class="extend-feedback hidden"></div>
+    </div>
+
+    <!-- Flexible Pause Section (Shown only if allowPause is true) -->
+    <div id="pause-container" class="pause-card hidden">
+      <!-- Card Header -->
+      <div class="pause-header">
+        <div class="pause-icon">⏸</div>
+        <div class="pause-header-content">
+          <div class="pause-title">Flexible Block Active</div>
+          <div class="pause-desc">Take a temporary breather or lock this site down into Strict Mode.</div>
+        </div>
+      </div>
+
+      <!-- Action 1: Take a Break -->
+      <div class="control-row">
+        <div class="control-label-group">
+          <div class="control-title">Take a breather</div>
+          <div class="control-subtitle">Pause block temporarily</div>
+        </div>
+        <div class="control-inputs-group">
+          <div class="select-wrapper">
+            <select id="pause-duration">
+              <option value="5" selected>5 min</option>
+              <option value="10">10 min</option>
+              <option value="15">15 min</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btn-pause">Take Break</button>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="card-separator"></div>
+
+      <!-- Action 2: Hard Block -->
+      <div class="control-row" id="hard-block-row">
+        <div class="control-label-group">
+          <div class="control-title text-rose">🔒 Lock into Hard Block</div>
+          <div class="control-subtitle">Permanently disable all breaks</div>
+        </div>
+        <button class="btn-hard-lock" id="btn-trigger-hard-block" type="button">
+          🔒 Lock Strict
+        </button>
+      </div>
+
+      <!-- Inline Confirmation (Reveals when user clicks "Lock Strict") -->
+      <div class="hard-block-confirm-panel hidden" id="hard-block-confirm-panel">
+        <div class="confirm-message">
+          <strong>🔒 Confirm Hard Lockdown?</strong>
+          <span>Breaks will be disabled and access strictly locked until the timer expires.</span>
+        </div>
+        <div class="confirm-buttons">
+          <button class="btn-confirm-cancel" id="btn-cancel-hard-block" type="button">Cancel</button>
+          <button class="btn-confirm-lock" id="btn-confirm-hard-block" type="button">Yes, Lock Down</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strict Mode Badge (Shown only if allowPause is false) -->
+    <div id="strict-container" class="strict-card hidden">
+      <div class="strict-icon">🔒</div>
+      <div>
+        <div class="strict-title">Strict Mode Active — Pausing Disabled</div>
+        <div class="strict-desc">You configured this site without pause permissions. Bypassing is locked until the timer expires.</div>
+      </div>
+    </div>
+
+    <!-- Mindful Breathing Widget -->
+    <div class="breathing-widget">
+      <div class="breathing-circle-wrapper">
+        <div class="breathing-circle" id="breath-circle"></div>
+      </div>
+      <span class="breath-text" id="breath-text">Inhale slowly...</span>
+    </div>
+
+    <!-- Quote Box -->
+    <blockquote class="quote-box">
+      <p id="quote-text">"It is not that we have a short time to live, but that we waste a lot of it."</p>
+      <cite id="quote-author">— Seneca</cite>
+    </blockquote>
+
+    <!-- Bottom Actions -->
+    <footer class="footer-actions">
+      <button class="btn btn-secondary" id="btn-close-tab">Close Tab</button>
+      <button class="btn btn-ghost" id="btn-open-options">Settings & Dashboard</button>
+    </footer>
+  </main>
+
+  <script src="block.js"></script>
+</body>
+</html>

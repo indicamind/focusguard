@@ -1,0 +1,19 @@
+.DS_Store
+._*
+Thumbs.db
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and temporary files
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.codex-tmp/
+.idea/
+.vscode/

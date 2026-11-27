@@ -1,0 +1,69 @@
+{
+  "manifest_version": 2,
+  "name": "FocusGuard - Website Access & Time Controller",
+  "version": "1.0.16",
+  "description": "Control website access, hourly and daily time limits, and scheduled focus blocks with flexible or strict (unpausable) enforcement.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "focusguard@local.dev",
+      "strict_min_version": "91.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "64": "icons/icon-64.png",
+    "128": "icons/icon-128.png"
+  },
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "64": "icons/icon-64.png",
+      "128": "icons/icon-128.png"
+    },
+    "default_title": "FocusGuard"
+  },
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs",
+    "webNavigation",
+    "activeTab",
+    "notifications",
+    "<all_urls>"
+  ],
+  "web_accessible_resources": [
+    "block.html",
+    "block.css",
+    "block.js",
+    "icons/icon-16.png",
+    "icons/icon-32.png",
+    "icons/icon-48.png",
+    "icons/icon-64.png",
+    "icons/icon-128.png",
+    "icons/icon.svg"
+  ]
+}

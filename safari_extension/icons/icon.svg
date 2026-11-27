@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  <!-- Shield shape -->
+  <path d="M 64,12 C 96,12 110,22 110,48 C 110,88 78,114 64,122 C 50,114 18,88 18,48 C 18,22 32,12 64,12 Z" 
+        fill="url(#shieldGrad)" filter="url(#shadow)" />
+  <!-- Clock Outer Ring -->
+  <circle cx="64" cy="58" r="30" fill="none" stroke="#FFFFFF" stroke-width="5" />
+  <!-- Clock Center Pin -->
+  <circle cx="64" cy="58" r="4" fill="#FFFFFF" />
+  <!-- Minute Hand (points to ~2 o'clock) -->
+  <line x1="64" y1="58" x2="80" y2="42" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+  <!-- Hour Hand (points to ~10 o'clock) -->
+  <line x1="64" y1="58" x2="52" y2="46" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+</svg>
