@@ -51,7 +51,8 @@ assert(manifest.permissions.includes("storage"), "Storage permission present");
 assert(manifest.permissions.includes("alarms"), "Alarms permission present");
 assert(manifest.permissions.includes("tabs"), "Tabs permission present");
 assert(manifest.permissions.includes("webNavigation"), "webNavigation permission present");
-assert(manifest.permissions.includes("activeTab"), "activeTab permission present");
+assert(!manifest.permissions.includes("notifications"), "Unused 'notifications' permission is not requested");
+assert(!manifest.permissions.includes("activeTab"), "Redundant 'activeTab' permission is not requested (<all_urls> covers it)");
 assert(
   !manifest.permissions.includes("windows"),
   "Firefox manifest must not declare invalid \"windows\" permission (use tabs)"

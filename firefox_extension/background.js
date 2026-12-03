@@ -700,7 +700,7 @@ async function resumeBlockNow(domain) {
     await chrome.storage.local.set({ rules: cachedRules });
   }
   // Re-check tabs
-  checkAllTabsForBlocks();
+  await checkAllTabsForBlocks();
   return { success: true };
 }
 
@@ -822,7 +822,10 @@ async function unblockDomain(domain) {
       throw new Error(`Strict Mode is active: ${norm} cannot be unblocked until the timer expires.`);
     }
 
-    cachedRules[ruleIdx].blockMode = "limit_only";
+    // Only timed/permanent blocks are lifted; a schedule rule keeps its schedule.
+    if (rule.blockMode === "timed" || rule.blockMode === "permanent") {
+      cachedRules[ruleIdx].blockMode = "limit_only";
+    }
     delete cachedRules[ruleIdx].timedBlockUntil;
     delete cachedRules[ruleIdx].pauseUntil;
     await chrome.storage.local.set({ rules: cachedRules });
@@ -860,7 +863,8 @@ function assertStrictLocksRespected(current, incoming) {
       normalizeDomain(next.domain) === name &&
       (old.blockMode === "permanent"
         ? next.blockMode === "permanent"
-        : next.blockMode === "timed" && (next.timedBlockUntil || 0) >= old.timedBlockUntil);
+        : next.blockMode === "permanent" ||
+          (next.blockMode === "timed" && (next.timedBlockUntil || 0) >= old.timedBlockUntil));
     if (!stillLocked) {
       throw new Error(`Strict Mode is active: ${name} cannot be loosened until the timer expires.`);
     }
@@ -967,6 +971,14 @@ async function extendBlock(domain, additionalMinutes, currentResetTimestamp = nu
   } else {
     const mins = parseInt(additionalMinutes, 10) || 30;
     newUntil = baseTimestamp + (mins * 60 * 1000);
+  }
+  // "Extend" must never shorten a block (e.g. until_midnight on a block that ends tomorrow).
+  if (baseTimestamp > newUntil) newUntil = baseTimestamp;
+
+  if (ruleIdx !== -1 && cachedRules[ruleIdx].blockMode === "permanent") {
+    // Already blocked forever; extending must not downgrade it to a timed block.
+    newUntil = null;
+    blockMode = "permanent";
   }
 
   if (ruleIdx !== -1) {
